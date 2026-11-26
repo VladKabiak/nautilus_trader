@@ -455,6 +455,7 @@ impl HyperliquidWebSocketClient {
                                 coin,
                                 n_sig_figs,
                                 mantissa,
+                                ..
                             } = &mut subscription
                                 && let Some(options) = book_streams.options(coin)
                             {
@@ -1608,6 +1609,7 @@ impl HyperliquidWebSocketClient {
             coin,
             mantissa: registration.options.mantissa,
             n_sig_figs: registration.options.n_sig_figs,
+            fast: Some(true),
         };
 
         let replace = !registration.subscribe;
@@ -2050,6 +2052,7 @@ impl HyperliquidWebSocketClient {
             coin,
             mantissa: options.mantissa,
             n_sig_figs: options.n_sig_figs,
+            fast: Some(true),
         };
 
         self.send_stream_resubscribe(&cmd_tx, subscription)
@@ -2093,6 +2096,7 @@ impl HyperliquidWebSocketClient {
             coin,
             mantissa: options.mantissa,
             n_sig_figs: options.n_sig_figs,
+            fast: Some(true),
         };
 
         cmd_tx
@@ -2127,6 +2131,7 @@ impl HyperliquidWebSocketClient {
                 coin,
                 mantissa: registration.options.mantissa,
                 n_sig_figs: registration.options.n_sig_figs,
+                fast: Some(true),
             };
 
             if let Err(e) = self.send_subscription(cmd_tx, subscription) {
@@ -2177,6 +2182,7 @@ impl HyperliquidWebSocketClient {
                     coin,
                     mantissa: options.mantissa,
                     n_sig_figs: options.n_sig_figs,
+                    fast: Some(true),
                 };
 
                 self.send_unsubscription(cmd_tx, subscription)?;
@@ -2780,6 +2786,7 @@ fn subscription_from_topic(topic: &str) -> anyhow::Result<SubscriptionRequest> {
             coin: Ustr::from(rest.context("Missing coin")?),
             mantissa: None,
             n_sig_figs: None,
+            fast: Some(true),
         }),
         HyperliquidWsChannel::Trades => Ok(SubscriptionRequest::Trades {
             coin: Ustr::from(rest.context("Missing coin")?),
@@ -3424,7 +3431,7 @@ mod tests {
     #[case(SubscriptionRequest::SpotState { user: "0x123".to_string(), is_portfolio_margin: false })]
     #[case(SubscriptionRequest::SpotState { user: "0x123".to_string(), is_portfolio_margin: true })]
     #[case(SubscriptionRequest::Trades { coin: "vntls:vCURSOR".into() })]
-    #[case(SubscriptionRequest::L2Book { coin: "vntls:vCURSOR".into(), mantissa: None, n_sig_figs: None })]
+    #[case(SubscriptionRequest::L2Book { coin: "vntls:vCURSOR".into(), mantissa: None, n_sig_figs: None, fast: None })]
     #[case(SubscriptionRequest::Candle { coin: "vntls:vCURSOR".into(), interval: HyperliquidBarInterval::OneHour })]
     fn test_subscription_reconstruction(#[case] subscription: SubscriptionRequest) {
         let topic = subscription_topic(&subscription);

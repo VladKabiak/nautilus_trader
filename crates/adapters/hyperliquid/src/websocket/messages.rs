@@ -109,6 +109,9 @@ pub enum SubscriptionRequest {
         n_sig_figs: Option<u32>,
         #[serde(skip_serializing_if = "Option::is_none")]
         mantissa: Option<u32>,
+        /// Push on every block at least 0.5 s after the last push; without it, about every 12 s.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fast: Option<bool>,
     },
     /// Trade updates.
     Trades { coin: Ustr },
@@ -1369,6 +1372,7 @@ mod tests {
             coin: Ustr::from("BTC"),
             n_sig_figs: Some(5),
             mantissa: None,
+            fast: None,
         };
 
         let json = serde_json::to_string(&sub).unwrap();
